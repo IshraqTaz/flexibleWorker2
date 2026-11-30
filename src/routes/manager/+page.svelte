@@ -14,6 +14,9 @@
   let st = $state('08:00');
   let et = $state('20:00');
 
+  let shiftFilter = $state('all');
+  let roleFilter = $state('all');
+
   let selectedLocation = $derived(locations.find(item => item.address === loc))!;
 
   let startDate = $derived(new Date(sd + "T00:00"));
@@ -70,6 +73,7 @@
 </script>
 
 <main>
+  <a href={resolve('/')}>&larr; Back to login</a>
   <h1>Manager Dashboard <hr> </h1> 
 
   <NotificationBox recipient = "manager" />
@@ -77,16 +81,40 @@
   <div class="main-layout">
     <div class="location-shifts">
       <div class="filters">
+        <div class="filters-row">
 
-        <fieldset>
-          <legend>Location</legend>
-          <select bind:value={loc}>
-            <option value="" disabled>Choose a location</option>
-            {#each locations as l}
-              <option value={l.address}>{l.address}</option>
-            {/each}
-          </select>
-        </fieldset>
+          <fieldset>
+            <legend>Location</legend>
+            <select bind:value={loc}>
+              <option value="" disabled>Choose a location</option>
+              {#each locations as l}
+                <option value={l.address}>{l.address}</option>
+              {/each}
+            </select>
+          </fieldset>
+
+          <fieldset>
+            <legend>Shift Filter</legend>
+            <select bind:value={shiftFilter}>
+              <option value="" disabled>Choose a filter</option>
+              <option value="all">All Shifts</option>
+              <option value="unclaimed">Unclaimed Only</option>
+              <option value="canceled">Canceled Only</option>
+              <option value="absent">Absent Only</option>
+              <option value="late">Late Only</option>
+            </select>
+          </fieldset>
+
+          <fieldset>
+            <legend>Role Filter</legend>
+            <select bind:value={roleFilter}>
+              <option value="" disabled>Choose a filter</option>
+              <option value="all">All Roles</option>
+              <option value="handler">Handler</option>
+              <option value="courier">Courier</option>
+            </select>
+          </fieldset>
+        </div>
 
         <fieldset>
           <legend>Date Range</legend>
@@ -110,9 +138,18 @@
       <div class="location-shifts">
         <h2>{selectedLocation.address}</h2>
 
-        {#each shiftsInRange as shift}
+        {#each shiftsInRange.filter(shift =>
+          (shiftFilter === "all" ||
+          (shiftFilter === "unclaimed" && !shift.worker) ||
+          (shiftFilter === "canceled" && shift.canceled) ||
+          (shiftFilter === "absent" && shift.absent) ||
+          (shiftFilter === "late" && shift.late)) &&
+          (roleFilter === "all" ||
+          (roleFilter === "handler" && shift.role == "handler") ||
+          (roleFilter === "courier" && shift.role == "courier"))
+        ) as shift}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-          <div class={["shift", !shift.worker && "shift-unclaimed", shift.canceled && "shift-canceled", shift === selectedShift && "selected"]} onclick={() => toggle(shift)}>
+          <div class={["shift", !shift.worker && "shift-unclaimed", shift.canceled && "shift-canceled", shift.absent && "shift-absent", shift.late && "shift-late", shift === selectedShift && "selected"]} onclick={() => toggle(shift)}>
             <div class="shift-details">
               <span class="shift-date">{shift.month}/{shift.day}</span>
               <span class="shift-time">{formatTime(shift.startTime, shift.startMinute)} - {formatTime(shift.endTime, shift.endMinute)}</span>
@@ -140,6 +177,18 @@
                   <div class="shift-warning">
                     <WarningIcon />
                     <span>Canceled</span>
+                  </div>
+                {/if}
+                {#if shift.absent}
+                  <div class="shift-warning">
+                    <WarningIcon />
+                    <span>Absent</span>
+                  </div>
+                {/if}
+                {#if shift.late}
+                  <div class="shift-warning">
+                    <WarningIcon />
+                    <span>Late</span>
                   </div>
                 {/if}
               </div>
@@ -206,6 +255,13 @@
     border-radius: 8px;
     padding: 1rem 1.25rem;
     margin-bottom: 1.5rem;
+  }
+
+  .filters-row {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 1rem;
   }
 
   .filters legend {
@@ -338,6 +394,14 @@
   .shift-canceled .shift-status,    
   .shift-canceled .shift-actions {
   color: red;
+  }
+
+  .shift-absent {
+    color: purple;
+  }
+
+  .shift-late {
+    color: blue;
   }
 
   .shift-actions button {
