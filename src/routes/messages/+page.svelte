@@ -67,14 +67,14 @@
     goto((resolve('/worker')));
   }
 
-  function returnManager(){
+  function returnRoster(){
     goto((resolve('/manager/roster)));
   }
 </script>
 
 <main>
   {#if view === "manager"}
-    <button type="button" onclick={returnManager}> &larr;Back to Roster</button>
+    <button type="button" onclick={returnRoster}> &larr;Back to Roster</button>
   {:else}
     <button type="button" onclick={returnWorker}> &larr;Back to Dashboard</button>
   {/if}
