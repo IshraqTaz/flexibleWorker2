@@ -64,11 +64,11 @@
 
   // Return functions to respective dashboards
   function returnWorker(){
-    goto((resolve('/worker')));
+    goto(resolve('/worker'));
   }
 
   function returnRoster(){
-    goto((resolve('/manager/roster)));
+    goto(resolve('/manager/roster'));
   }
 </script>
 
