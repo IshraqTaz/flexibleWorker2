@@ -44,7 +44,7 @@ checkUpcoming();
 
   //  to update the back button
   function goLogin() {
-    goto((resolve('/')));
+    goto(resolve('/'));
   }
 
 </script>
